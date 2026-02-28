@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>GrowthOS — The Revenue Growth Intelligence OS</title>
+    <meta name="description" content="High-fidelity terminal for executive decision-making. Consolidate every dollar of GMV, ad spend, and net profit into a single obsidian interface." />
+    <meta property="og:title" content="GrowthOS — The Revenue Growth Intelligence OS" />
+    <meta property="og:description" content="The Bloomberg for E-commerce. Consolidate GMV, ad spend, and net profit into one executive terminal." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z' fill='%2311b648'/></svg>" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11b648",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#0a0f0b",
+                        "obsidian": "#0d140f",
+                        "glass-border": "rgba(255, 255, 255, 0.08)",
+                        "glass-bg": "rgba(255, 255, 255, 0.03)"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(17, 182, 72, 0.3);
+        }
+        body {
+            background-color: #0a0f0b;
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-scale.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Stagger children */
+        .stagger-children > .reveal:nth-child(1) { transition-delay: 0ms; }
+        .stagger-children > .reveal:nth-child(2) { transition-delay: 120ms; }
+        .stagger-children > .reveal:nth-child(3) { transition-delay: 240ms; }
+        .stagger-children > .reveal:nth-child(4) { transition-delay: 360ms; }
+        .stagger-children > .reveal:nth-child(5) { transition-delay: 480ms; }
+
+        /* Mobile nav */
+        .mobile-nav {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .mobile-nav.open {
+            transform: translateX(0);
+        }
+        .mobile-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .mobile-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Pulse ring animation for integrations */
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(17, 182, 72, 0.3); }
+            70% { box-shadow: 0 0 0 10px rgba(17, 182, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(17, 182, 72, 0); }
+        }
+        .pulse-ring {
+            animation: pulse-ring 2.5s infinite;
+        }
+
+        /* Active nav link */
+        .nav-link.active {
+            color: #11b648;
+        }
+
+        /* FAQ accordion */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        padding 0.3s ease;
+        }
+        .faq-answer.open {
+            max-height: 300px;
+        }
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+<body class="font-display text-slate-100 antialiased selection:bg-primary/30">
+    <div class="relative min-h-screen w-full bg-background-dark overflow-x-hidden">
+
+        <!-- Navigation -->
+        <header class="sticky top-0 z-50 w-full border-b border-white/5 bg-background-dark/80 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                <a href="#" class="flex items-center gap-3">
+                    <div class="text-primary">
+                        <svg class="size-8" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">GrowthOS</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-10">
+                    <a class="nav-link text-sm font-medium text-slate-400 hover:text-primary transition-colors" href="#features">Intelligence</a>
+                    <a class="nav-link text-sm font-medium text-slate-400 hover:text-primary transition-colors" href="#how-it-works">Solutions</a>
+                    <a class="nav-link text-sm font-medium text-slate-400 hover:text-primary transition-colors" href="#pricing">Pricing</a>
+                    <a class="nav-link text-sm font-medium text-slate-400 hover:text-primary transition-colors" href="#faq">FAQ</a>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <button class="hidden lg:block text-sm font-semibold text-slate-200 hover:text-primary transition-colors">Sign In</button>
+                    <button class="hidden sm:block bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-all neon-glow">
+                        Request Access
+                    </button>
+                    <!-- Mobile hamburger -->
+                    <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Toggle menu">
+                        <span class="block w-6 h-0.5 bg-white transition-all origin-center" id="bar1"></span>
+                        <span class="block w-6 h-0.5 bg-white transition-all" id="bar2"></span>
+                        <span class="block w-6 h-0.5 bg-white transition-all origin-center" id="bar3"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mobile nav overlay -->
+        <div id="mobile-overlay" class="mobile-overlay fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"></div>
+
+        <!-- Mobile nav panel -->
+        <div id="mobile-nav" class="mobile-nav fixed top-0 right-0 z-50 w-72 h-full bg-obsidian border-l border-white/10">
+            <div class="flex items-center justify-between p-6 border-b border-white/10">
+                <span class="text-lg font-bold">Menu</span>
+                <button id="menu-close" class="text-slate-400 hover:text-white transition-colors" aria-label="Close menu">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <nav class="flex flex-col p-6 gap-6">
+                <a class="text-base font-medium text-slate-300 hover:text-primary transition-colors" href="#features" onclick="closeMobileNav()">Intelligence</a>
+                <a class="text-base font-medium text-slate-300 hover:text-primary transition-colors" href="#how-it-works" onclick="closeMobileNav()">Solutions</a>
+                <a class="text-base font-medium text-slate-300 hover:text-primary transition-colors" href="#pricing" onclick="closeMobileNav()">Pricing</a>
+                <a class="text-base font-medium text-slate-300 hover:text-primary transition-colors" href="#faq" onclick="closeMobileNav()">FAQ</a>
+                <hr class="border-white/10" />
+                <button class="text-sm font-semibold text-slate-200 text-left">Sign In</button>
+                <button class="bg-primary hover:bg-primary/90 text-white px-5 py-3 rounded-lg text-sm font-bold transition-all neon-glow text-center">
+                    Request Access
+                </button>
+            </nav>
+        </div>
+
+        <main>
+            <!-- Hero Section -->
+            <section id="hero" class="relative pt-20 pb-32 px-6 overflow-hidden">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/10 blur-[120px] rounded-full pointer-events-none opacity-50"></div>
+                <div class="max-w-7xl mx-auto text-center">
+                    <div class="reveal inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold tracking-wider uppercase mb-8">
+                        <span class="flex h-2 w-2 rounded-full bg-primary animate-pulse"></span>
+                        The Bloomberg for E-commerce
+                    </div>
+                    <h1 class="reveal text-5xl md:text-7xl font-black tracking-tight mb-8 max-w-4xl mx-auto leading-[1.1]">
+                        The Revenue Growth <br />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-emerald-400">Intelligence OS</span>
+                    </h1>
+                    <p class="reveal text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-12">
+                        High-fidelity terminal for executive decision-making. Consolidate every dollar of GMV, ad spend, and net profit into a single obsidian interface.
+                    </p>
+                    <div class="reveal flex flex-wrap justify-center gap-4 mb-20">
+                        <button class="px-8 py-4 bg-primary text-white font-bold rounded-lg neon-glow hover:scale-105 transition-transform">
+                            Start Enterprise Trial
+                        </button>
+                        <button class="px-8 py-4 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold rounded-lg transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined">play_circle</span>
+                            Watch Intelligence Briefing
+                        </button>
+                    </div>
+
+                    <!-- Dashboard Mockup -->
+                    <div class="reveal-scale relative mx-auto max-w-6xl">
+                        <div class="glass-card rounded-xl p-4 md:p-6 shadow-2xl border-white/10">
+                            <div class="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
+                                <div class="flex gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+                                </div>
+                                <div class="text-xs font-mono text-slate-500">LIVE FEED // SYSTEM_STATUS: NOMINAL</div>
+                            </div>
+                            <div class="aspect-video bg-obsidian rounded-lg overflow-hidden border border-white/5 relative">
+                                <!-- Placeholder dashboard visualization -->
+                                <div class="w-full h-full bg-gradient-to-br from-obsidian via-background-dark to-obsidian relative">
+                                    <!-- Grid background -->
+                                    <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(17,182,72,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(17,182,72,0.3) 1px, transparent 1px); background-size: 40px 40px;"></div>
+                                    <!-- Simulated chart bars -->
+                                    <div class="absolute bottom-0 left-0 right-0 flex items-end justify-around px-8 pb-8 gap-2 h-3/4">
+                                        <div class="w-full bg-primary/20 rounded-t" style="height: 45%"></div>
+                                        <div class="w-full bg-primary/25 rounded-t" style="height: 52%"></div>
+                                        <div class="w-full bg-primary/30 rounded-t" style="height: 38%"></div>
+                                        <div class="w-full bg-primary/35 rounded-t" style="height: 65%"></div>
+                                        <div class="w-full bg-primary/40 rounded-t" style="height: 58%"></div>
+                                        <div class="w-full bg-primary/50 rounded-t" style="height: 72%"></div>
+                                        <div class="w-full bg-primary/55 rounded-t" style="height: 68%"></div>
+                                        <div class="w-full bg-primary/60 rounded-t" style="height: 80%"></div>
+                                        <div class="w-full bg-primary/65 rounded-t" style="height: 75%"></div>
+                                        <div class="w-full bg-primary/70 rounded-t" style="height: 88%"></div>
+                                        <div class="w-full bg-primary/80 rounded-t" style="height: 82%"></div>
+                                        <div class="w-full bg-primary rounded-t" style="height: 95%"></div>
+                                    </div>
+                                    <!-- Trend line overlay -->
+                                    <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" style="stop-color:#11b648;stop-opacity:0.3" />
+                                                <stop offset="100%" style="stop-color:#11b648;stop-opacity:1" />
+                                            </linearGradient>
+                                        </defs>
+                                        <polyline fill="none" stroke="url(#lineGrad)" stroke-width="2" points="30,280 80,260 140,270 200,220 260,230 320,180 400,190 460,150 530,160 600,120 680,100 760,60" />
+                                    </svg>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+                                <!-- Floating Data Overlays -->
+                                <div class="absolute top-4 left-4 md:top-8 md:left-8 glass-card p-3 md:p-4 rounded-lg border-primary/20 max-w-[180px] md:max-w-[200px] text-left">
+                                    <p class="text-[10px] text-primary font-bold uppercase tracking-widest mb-1">Live Profitability</p>
+                                    <h4 class="text-xl md:text-2xl font-black">22.4%</h4>
+                                    <div class="h-1 w-full bg-white/10 rounded-full mt-2 overflow-hidden">
+                                        <div class="h-full bg-primary w-[75%]"></div>
+                                    </div>
+                                </div>
+                                <div class="absolute top-4 right-4 md:top-8 md:right-8 glass-card p-3 md:p-4 rounded-lg border-primary/20 max-w-[180px] md:max-w-[200px] text-left hidden sm:block">
+                                    <p class="text-[10px] text-primary font-bold uppercase tracking-widest mb-1">Revenue Today</p>
+                                    <h4 class="text-xl md:text-2xl font-black">$184.2K</h4>
+                                    <p class="text-[10px] text-emerald-400 mt-1 font-bold">+12.3% vs yesterday</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Bar -->
+            <section class="border-y border-white/5 bg-obsidian/50 backdrop-blur-sm">
+                <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 divide-x divide-white/5">
+                    <div class="p-6 md:p-8 text-center">
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Total Managed GMV</p>
+                        <p class="text-2xl md:text-3xl font-black text-white">$<span class="counter" data-target="4.2" data-decimals="1">0</span>B+</p>
+                    </div>
+                    <div class="p-6 md:p-8 text-center">
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Avg. Revenue Lift</p>
+                        <p class="text-2xl md:text-3xl font-black text-primary">+<span class="counter" data-target="34.2" data-decimals="1">0</span>%</p>
+                    </div>
+                    <div class="p-6 md:p-8 text-center">
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Data Points/Sec</p>
+                        <p class="text-2xl md:text-3xl font-black text-white"><span class="counter" data-target="125" data-decimals="0">0</span>k</p>
+                    </div>
+                    <div class="p-6 md:p-8 text-center">
+                        <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Forecast Accuracy</p>
+                        <p class="text-2xl md:text-3xl font-black text-white"><span class="counter" data-target="99.1" data-decimals="1">0</span>%</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Integrations / Logos Section -->
+            <section class="py-20 px-6">
+                <div class="max-w-7xl mx-auto text-center">
+                    <p class="reveal text-sm text-slate-500 font-bold uppercase tracking-widest mb-10">Connects to your entire stack</p>
+                    <div class="reveal flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-40 hover:opacity-60 transition-opacity">
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">shopping_cart</span>
+                            <span class="text-sm font-bold">Shopify</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">store</span>
+                            <span class="text-sm font-bold">Amazon</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">campaign</span>
+                            <span class="text-sm font-bold">Meta Ads</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">search</span>
+                            <span class="text-sm font-bold">Google Ads</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">local_shipping</span>
+                            <span class="text-sm font-bold">ShipBob</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">inventory_2</span>
+                            <span class="text-sm font-bold">NetSuite</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400">
+                            <span class="material-symbols-outlined text-2xl">support_agent</span>
+                            <span class="text-sm font-bold">Klaviyo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Executive Visibility Section -->
+            <section id="features" class="py-32 px-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                        <div class="max-w-2xl reveal-left">
+                            <h2 class="text-3xl md:text-5xl font-black mb-6">Executive Visibility</h2>
+                            <p class="text-slate-400 text-lg">
+                                Stop guessing. Start leading. GrowthOS provides the deep obsidian views your financial stack requires for multi-billion dollar scale.
+                            </p>
+                        </div>
+                        <button class="reveal-right text-primary font-bold flex items-center gap-2 group">
+                            Explore all modules <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-children">
+                        <!-- Card 1 -->
+                        <div class="reveal glass-card p-8 rounded-xl group hover:border-primary/40 transition-all">
+                            <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-3xl">analytics</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Real-time P&amp;L</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Accurate, contribution-margin-first reporting that updates as sales hit the warehouse.
+                            </p>
+                            <ul class="space-y-3">
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    Landed Cost Integration
+                                </li>
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    Marketing Multi-Touch
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="reveal glass-card p-8 rounded-xl group hover:border-primary/40 transition-all border-primary/20">
+                            <div class="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-3xl">language</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Market Benchmarking</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Compare your conversion rates and CAC against elite industry leaders in your category.
+                            </p>
+                            <ul class="space-y-3">
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    Cohort performance data
+                                </li>
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    Competitive ad-spend intel
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="reveal glass-card p-8 rounded-xl group hover:border-primary/40 transition-all">
+                            <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-3xl">bolt</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Predictive Modeling</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Proprietary AI forecasting that eliminates stockouts and over-buying cycles.
+                            </p>
+                            <ul class="space-y-3">
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    90-day inventory runway
+                                </li>
+                                <li class="flex items-center gap-2 text-xs text-slate-300">
+                                    <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                    Revenue ceiling alerts
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How It Works Section -->
+            <section id="how-it-works" class="py-32 px-6 bg-obsidian relative overflow-hidden">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/5 blur-[100px] rounded-full pointer-events-none"></div>
+                <div class="max-w-7xl mx-auto relative z-10">
+                    <div class="text-center mb-20">
+                        <h2 class="reveal text-3xl md:text-5xl font-black mb-6">How It Works</h2>
+                        <p class="reveal text-slate-400 text-lg max-w-2xl mx-auto">
+                            From integration to intelligence in three steps. No consultants. No 6-month rollout.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 stagger-children">
+                        <!-- Step 1 -->
+                        <div class="reveal relative">
+                            <div class="glass-card p-8 rounded-xl h-full">
+                                <div class="w-14 h-14 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center text-primary font-black text-xl mb-6 pulse-ring">
+                                    01
+                                </div>
+                                <h3 class="text-xl font-bold mb-3">Connect Your Stack</h3>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    Plug in your Shopify, Amazon, ad platforms, 3PL, and ERP with one-click OAuth. Data flows in real time.
+                                </p>
+                            </div>
+                            <!-- Connector line (desktop) -->
+                            <div class="hidden md:block absolute top-12 -right-4 w-8 border-t-2 border-dashed border-primary/30"></div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="reveal relative">
+                            <div class="glass-card p-8 rounded-xl h-full">
+                                <div class="w-14 h-14 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center text-primary font-black text-xl mb-6">
+                                    02
+                                </div>
+                                <h3 class="text-xl font-bold mb-3">AI Maps Your P&amp;L</h3>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    Our engine normalizes every cost line, ad channel, and SKU-level margin into a unified contribution model.
+                                </p>
+                            </div>
+                            <div class="hidden md:block absolute top-12 -right-4 w-8 border-t-2 border-dashed border-primary/30"></div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="reveal">
+                            <div class="glass-card p-8 rounded-xl h-full">
+                                <div class="w-14 h-14 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center text-primary font-black text-xl mb-6">
+                                    03
+                                </div>
+                                <h3 class="text-xl font-bold mb-3">Command Your Growth</h3>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    Open your terminal. See every dollar. Get predictive alerts on inventory, cash flow, and ROAS before they become problems.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials Section -->
+            <section class="py-32 px-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="reveal text-3xl md:text-5xl font-black mb-6">Trusted by Operators</h2>
+                        <p class="reveal text-slate-400 text-lg">Real results from brands scaling past 8 and 9 figures.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-children">
+                        <!-- Testimonial 1 -->
+                        <div class="reveal glass-card p-8 rounded-xl">
+                            <div class="flex items-center gap-1 mb-6">
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                            </div>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-8">
+                                "GrowthOS replaced three BI tools and gave us the first truly accurate picture of contribution margin. We found $1.2M in hidden costs within the first month."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">JC</div>
+                                <div>
+                                    <p class="text-sm font-bold">James Chen</p>
+                                    <p class="text-xs text-slate-500">CFO, VitalFit ($120M GMV)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Testimonial 2 -->
+                        <div class="reveal glass-card p-8 rounded-xl border-primary/20">
+                            <div class="flex items-center gap-1 mb-6">
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                            </div>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-8">
+                                "The predictive inventory engine alone saved us from a $400K overstock. This is the only tool my exec team opens every morning."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">SR</div>
+                                <div>
+                                    <p class="text-sm font-bold">Sarah Rodriguez</p>
+                                    <p class="text-xs text-slate-500">CEO, LuxeHome ($85M GMV)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Testimonial 3 -->
+                        <div class="reveal glass-card p-8 rounded-xl">
+                            <div class="flex items-center gap-1 mb-6">
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1">star</span>
+                            </div>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-8">
+                                "We went from weekly spreadsheet reviews to real-time decision-making. Our ROAS improved 28% in the first quarter after switching."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">MP</div>
+                                <div>
+                                    <p class="text-sm font-bold">Marcus Park</p>
+                                    <p class="text-xs text-slate-500">VP Growth, AquaPure ($200M GMV)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pricing Section -->
+            <section id="pricing" class="py-32 px-6 bg-obsidian">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="reveal text-4xl font-black mb-4">Enterprise Tiers</h2>
+                        <p class="reveal text-slate-400">Tailored for companies doing $50M - $5B in annual GMV.</p>
+                    </div>
+                    <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8 stagger-children">
+                        <!-- Scale Plan -->
+                        <div class="reveal glass-card p-10 rounded-2xl flex flex-col h-full border-white/5">
+                            <div class="mb-8">
+                                <h4 class="text-lg font-bold text-slate-400 mb-2">Scale</h4>
+                                <div class="flex items-baseline gap-1 mb-4">
+                                    <span class="text-4xl font-black">$4,999</span>
+                                    <span class="text-slate-500 font-medium">/mo</span>
+                                </div>
+                                <p class="text-sm text-slate-500">Up to $100M annual GMV</p>
+                            </div>
+                            <ul class="space-y-4 mb-10 flex-grow">
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Full Unified P&amp;L Terminal
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Up to 5 Store Integrations
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Predictive Inventory Engine
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Standard API Access
+                                </li>
+                            </ul>
+                            <button class="w-full py-4 rounded-lg bg-white/5 border border-white/10 text-white font-bold hover:bg-white/10 transition-all">
+                                Get Started
+                            </button>
+                        </div>
+                        <!-- Sovereign Plan -->
+                        <div class="reveal glass-card p-10 rounded-2xl flex flex-col h-full border-primary/30 relative">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter text-white">
+                                Most Advanced
+                            </div>
+                            <div class="mb-8 text-center md:text-left">
+                                <h4 class="text-lg font-bold text-primary mb-2">Sovereign</h4>
+                                <div class="flex items-baseline justify-center md:justify-start gap-1 mb-4">
+                                    <span class="text-4xl font-black">$12,500</span>
+                                    <span class="text-slate-500 font-medium">/mo</span>
+                                </div>
+                                <p class="text-sm text-slate-500">Unlimited GMV &amp; Complexity</p>
+                            </div>
+                            <ul class="space-y-4 mb-10 flex-grow">
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    White-glove Implementation
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Custom Predictive Models
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Dedicated BI Consultant
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Private Cluster Hosting
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-300">
+                                    <span class="material-symbols-outlined text-primary">done</span>
+                                    Full Enterprise API Suite
+                                </li>
+                            </ul>
+                            <button class="w-full py-4 rounded-lg bg-primary text-white font-bold neon-glow hover:scale-[1.02] transition-all">
+                                Contact Sales
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faq" class="py-32 px-6">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="reveal text-3xl md:text-5xl font-black mb-6">Questions &amp; Answers</h2>
+                        <p class="reveal text-slate-400 text-lg">Everything operators ask before switching to GrowthOS.</p>
+                    </div>
+                    <div class="space-y-4 stagger-children">
+                        <!-- FAQ 1 -->
+                        <div class="reveal faq-item glass-card rounded-xl overflow-hidden cursor-pointer" onclick="toggleFaq(this)">
+                            <div class="flex items-center justify-between p-6">
+                                <h4 class="text-sm md:text-base font-bold pr-4">How long does integration take?</h4>
+                                <span class="material-symbols-outlined text-primary faq-icon flex-shrink-0">add</span>
+                            </div>
+                            <div class="faq-answer px-6">
+                                <p class="text-slate-400 text-sm leading-relaxed pb-6">
+                                    Most brands are fully live within 48 hours. Our one-click OAuth connectors pull data from Shopify, Amazon, Meta, Google, and 30+ other platforms instantly. Complex ERP integrations (NetSuite, SAP) typically complete within one week with our onboarding team.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- FAQ 2 -->
+                        <div class="reveal faq-item glass-card rounded-xl overflow-hidden cursor-pointer" onclick="toggleFaq(this)">
+                            <div class="flex items-center justify-between p-6">
+                                <h4 class="text-sm md:text-base font-bold pr-4">What makes GrowthOS different from Triple Whale or Lifetimely?</h4>
+                                <span class="material-symbols-outlined text-primary faq-icon flex-shrink-0">add</span>
+                            </div>
+                            <div class="faq-answer px-6">
+                                <p class="text-slate-400 text-sm leading-relaxed pb-6">
+                                    GrowthOS is built for enterprise-scale brands doing $50M+ GMV. While other tools focus on attribution alone, we deliver a full contribution-margin P&amp;L with landed cost integration, predictive inventory, and market benchmarking. It's the difference between a dashboard and an operating system.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- FAQ 3 -->
+                        <div class="reveal faq-item glass-card rounded-xl overflow-hidden cursor-pointer" onclick="toggleFaq(this)">
+                            <div class="flex items-center justify-between p-6">
+                                <h4 class="text-sm md:text-base font-bold pr-4">Is my financial data secure?</h4>
+                                <span class="material-symbols-outlined text-primary faq-icon flex-shrink-0">add</span>
+                            </div>
+                            <div class="faq-answer px-6">
+                                <p class="text-slate-400 text-sm leading-relaxed pb-6">
+                                    Absolutely. GrowthOS is SOC 2 Type II certified with end-to-end encryption. Sovereign tier customers get private cluster hosting with dedicated infrastructure. We never share or sell data, and all connections use read-only API scopes by default.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- FAQ 4 -->
+                        <div class="reveal faq-item glass-card rounded-xl overflow-hidden cursor-pointer" onclick="toggleFaq(this)">
+                            <div class="flex items-center justify-between p-6">
+                                <h4 class="text-sm md:text-base font-bold pr-4">Can I export data or connect GrowthOS to our existing BI tools?</h4>
+                                <span class="material-symbols-outlined text-primary faq-icon flex-shrink-0">add</span>
+                            </div>
+                            <div class="faq-answer px-6">
+                                <p class="text-slate-400 text-sm leading-relaxed pb-6">
+                                    Yes. Every data point in GrowthOS is accessible via our REST and GraphQL APIs. We also support native integrations with Looker, Tableau, and BigQuery. Scale tier includes standard API access; Sovereign tier unlocks our full enterprise API suite with webhooks and streaming.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- FAQ 5 -->
+                        <div class="reveal faq-item glass-card rounded-xl overflow-hidden cursor-pointer" onclick="toggleFaq(this)">
+                            <div class="flex items-center justify-between p-6">
+                                <h4 class="text-sm md:text-base font-bold pr-4">What if we outgrow the Scale plan?</h4>
+                                <span class="material-symbols-outlined text-primary faq-icon flex-shrink-0">add</span>
+                            </div>
+                            <div class="faq-answer px-6">
+                                <p class="text-slate-400 text-sm leading-relaxed pb-6">
+                                    You can upgrade to Sovereign at any time with zero downtime. We'll migrate your custom dashboards, alert configurations, and historical data seamlessly. Most brands that cross $100M GMV upgrade for the dedicated BI consultant and private hosting alone.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="py-24 px-6 relative">
+                <div class="absolute inset-0 bg-primary/5 -skew-y-3"></div>
+                <div class="max-w-4xl mx-auto text-center relative z-10">
+                    <h2 class="reveal text-4xl md:text-5xl font-black mb-8 leading-tight">Ready for High-Fidelity <br /> Revenue Management?</h2>
+                    <p class="reveal text-slate-400 text-lg mb-12">
+                        Join 200+ elite DTC brands that rely on GrowthOS for their daily executive terminal.
+                    </p>
+                    <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button class="w-full sm:w-auto px-10 py-5 bg-primary text-white font-black rounded-xl neon-glow hover:scale-105 transition-transform">
+                            Request Demo Access
+                        </button>
+                        <p class="text-slate-500 text-sm font-medium">No card required. Setup in &lt; 24h.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-black py-20 border-t border-white/5">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12">
+                <div class="col-span-2 lg:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="text-primary">
+                            <svg class="size-6" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+                            </svg>
+                        </div>
+                        <span class="text-lg font-bold tracking-tight">GrowthOS</span>
+                    </div>
+                    <p class="text-slate-500 max-w-xs mb-8">
+                        The definitive operating system for high-growth e-commerce.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/30 transition-colors" href="#">
+                            <span class="material-symbols-outlined text-sm">public</span>
+                        </a>
+                        <a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/30 transition-colors" href="#">
+                            <span class="material-symbols-outlined text-sm">alternate_email</span>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h5 class="text-white font-bold mb-6">Platform</h5>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li><a class="hover:text-primary transition-colors" href="#features">Intelligence</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Attribution</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Inventory AI</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Creative Testing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-white font-bold mb-6">Company</h5>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li><a class="hover:text-primary transition-colors" href="#">About</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Investors</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Security</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Privacy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-white font-bold mb-6">Support</h5>
+                    <ul class="space-y-4 text-sm text-slate-500">
+                        <li><a class="hover:text-primary transition-colors" href="#">Docs</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">API Ref</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Network Status</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto px-6 mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-slate-600">&copy; 2026 Growth Intelligence OS. All rights reserved.</p>
+                <div class="flex gap-8 text-xs text-slate-600">
+                    <a class="hover:text-slate-400 transition-colors" href="#">Terms of Service</a>
+                    <a class="hover:text-slate-400 transition-colors" href="#">Privacy Policy</a>
+                    <a class="hover:text-slate-400 transition-colors" href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ========================================
+        // Mobile Navigation
+        // ========================================
+        const menuToggle = document.getElementById('menu-toggle');
+        const menuClose = document.getElementById('menu-close');
+        const mobileNav = document.getElementById('mobile-nav');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const bar1 = document.getElementById('bar1');
+        const bar2 = document.getElementById('bar2');
+        const bar3 = document.getElementById('bar3');
+
+        function openMobileNav() {
+            mobileNav.classList.add('open');
+            mobileOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            bar1.style.transform = 'rotate(45deg) translate(4px, 4px)';
+            bar2.style.opacity = '0';
+            bar3.style.transform = 'rotate(-45deg) translate(4px, -4px)';
+        }
+
+        function closeMobileNav() {
+            mobileNav.classList.remove('open');
+            mobileOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+            bar1.style.transform = '';
+            bar2.style.opacity = '';
+            bar3.style.transform = '';
+        }
+
+        menuToggle.addEventListener('click', () => {
+            if (mobileNav.classList.contains('open')) {
+                closeMobileNav();
+            } else {
+                openMobileNav();
+            }
+        });
+        menuClose.addEventListener('click', closeMobileNav);
+        mobileOverlay.addEventListener('click', closeMobileNav);
+
+        // ========================================
+        // Scroll Reveal Animations
+        // ========================================
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // ========================================
+        // Animated Counters
+        // ========================================
+        let countersAnimated = false;
+
+        function animateCounters() {
+            if (countersAnimated) return;
+            countersAnimated = true;
+
+            document.querySelectorAll('.counter').forEach(counter => {
+                const target = parseFloat(counter.dataset.target);
+                const decimals = parseInt(counter.dataset.decimals) || 0;
+                const duration = 2000;
+                const startTime = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // Ease-out cubic
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = eased * target;
+                    counter.textContent = current.toFixed(decimals);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    }
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const statsSection = document.querySelector('.counter');
+        if (statsSection) {
+            statsObserver.observe(statsSection.closest('section'));
+        }
+
+        // ========================================
+        // FAQ Accordion
+        // ========================================
+        function toggleFaq(item) {
+            const answer = item.querySelector('.faq-answer');
+            const isOpen = item.classList.contains('open');
+
+            // Close all others
+            document.querySelectorAll('.faq-item').forEach(other => {
+                other.classList.remove('open');
+                other.querySelector('.faq-answer').classList.remove('open');
+            });
+
+            // Toggle current
+            if (!isOpen) {
+                item.classList.add('open');
+                answer.classList.add('open');
+            }
+        }
+
+        // ========================================
+        // Active Nav Link on Scroll
+        // ========================================
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        const navObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#' + id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, {
+            threshold: 0.2,
+            rootMargin: '-80px 0px -50% 0px'
+        });
+
+        sections.forEach(section => navObserver.observe(section));
+
+        // ========================================
+        // Header scroll effect
+        // ========================================
+        const header = document.querySelector('header');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.scrollY;
+            if (currentScroll > 100) {
+                header.style.borderBottomColor = 'rgba(255,255,255,0.1)';
+            } else {
+                header.style.borderBottomColor = 'rgba(255,255,255,0.05)';
+            }
+            lastScroll = currentScroll;
+        }, { passive: true });
+    </script>
+</body>
+</html>
